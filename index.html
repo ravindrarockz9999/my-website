@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudJava — Enterprise Java on Google Cloud Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   RESET & ROOT
+══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+:root{
+  /* GCP Signature 4-color palette */
+  --gblue:#4285F4;
+  --gred:#EA4335;
+  --gyellow:#FBBC05;
+  --ggreen:#34A853;
+  /* Extended */
+  --gblue-l:#D2E3FC;
+  --gblue-d:#1a56c4;
+  --gred-l:#FCE8E6;
+  --gyellow-l:#FEF3CD;
+  --ggreen-l:#D6F5E3;
+  --gblue-dim:rgba(66,133,244,0.12);
+  --gred-dim:rgba(234,67,53,0.10);
+  --gyellow-dim:rgba(251,188,5,0.12);
+  --ggreen-dim:rgba(52,168,83,0.10);
+  /* Backgrounds - Light theme */
+  --bg:#FAFBFF;
+  --bg2:#F0F4FF;
+  --bg3:#E8EEFF;
+  --surface:#FFFFFF;
+  --surface2:#F8F9FC;
+  /* Text */
+  --ink:#0D1117;
+  --ink2:#3C4257;
+  --ink3:#6B7280;
+  --ink4:#9CA3AF;
+  /* Borders */
+  --line:rgba(0,0,0,0.08);
+  --line2:rgba(0,0,0,0.14);
+  /* Type */
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+  /* Shadows */
+  --shadow-sm:0 1px 4px rgba(0,0,0,0.06),0 2px 8px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.05);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.1),0 2px 8px rgba(0,0,0,0.06);
+  --shadow-blue:0 8px 32px rgba(66,133,244,0.25);
+}
+
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--gblue-l);color:var(--gblue-d)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gblue);border-radius:3px}
+
+/* ══════════════════════════════════════════════
+   NOISE TEXTURE OVERLAY
+══════════════════════════════════════════════ */
+body::before{
+  content:'';
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:0.4;
+}
+
+/* ══════════════════════════════════════════════
+   ANIMATED GRADIENT MESH BACKGROUND
+══════════════════════════════════════════════ */
+.mesh-bg{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  z-index:-1;overflow:hidden;
+  background:var(--bg);
+}
+.mesh-orb{
+  position:absolute;border-radius:50%;
+  filter:blur(80px);opacity:0.35;
+  animation:orb-drift 12s ease-in-out infinite;
+}
+.orb-1{width:600px;height:600px;background:radial-gradient(circle,#4285F420,transparent 70%);top:-200px;right:-100px;animation-delay:0s;animation-duration:14s}
+.orb-2{width:500px;height:500px;background:radial-gradient(circle,#34A85318,transparent 70%);bottom:-150px;left:-100px;animation-delay:-4s;animation-duration:18s}
+.orb-3{width:400px;height:400px;background:radial-gradient(circle,#FBBC0512,transparent 70%);top:40%;left:40%;animation-delay:-8s;animation-duration:22s}
+.orb-4{width:350px;height:350px;background:radial-gradient(circle,#EA433510,transparent 70%);top:20%;left:20%;animation-delay:-2s;animation-duration:16s}
+@keyframes orb-drift{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(30px,-20px) scale(1.05)}
+  66%{transform:translate(-20px,30px) scale(0.95)}
+}
+
+/* ══════════════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 60px;
+  background:rgba(250,251,255,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+  transition:box-shadow 0.3s;
+}
+nav.scrolled{box-shadow:var(--shadow-sm)}
+
+.nav-logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+
+/* ════ Animated GCP Logo SVG ════ */
+.gcp-logo-wrap{
+  position:relative;width:40px;height:40px;flex-shrink:0;
+  cursor:pointer;
+}
+.gcp-logo-svg{
+  width:40px;height:40px;overflow:visible;
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  filter:drop-shadow(0 2px 5px rgba(66,133,244,0.20));
+}
+.nav-logo:hover .gcp-logo-svg{
+  transform:rotate(15deg) scale(1.12);
+  filter:drop-shadow(0 4px 14px rgba(66,133,244,0.45));
+}
+
+/* Each coloured petal draws in sequentially */
+.gcp-petal{
+  opacity:0;
+  transform-origin:20px 20px;
+  animation:petal-in 0.55s cubic-bezier(0.34,1.4,0.64,1) forwards;
+}
+.gcp-petal-1{fill:#4285F4;animation-delay:0.05s}
+.gcp-petal-2{fill:#EA4335;animation-delay:0.15s}
+.gcp-petal-3{fill:#FBBC05;animation-delay:0.25s}
+.gcp-petal-4{fill:#34A853;animation-delay:0.35s}
+@keyframes petal-in{
+  0%  {opacity:0;transform:scale(0.3) rotate(-30deg)}
+  60% {opacity:1;transform:scale(1.08) rotate(4deg)}
+  100%{opacity:1;transform:scale(1) rotate(0deg)}
+}
+
+/* Outer ring slow-spins; speeds up on hover */
+.gcp-outer-ring{
+  transform-origin:20px 20px;
+  fill:none;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-dasharray:6 4;
+  animation:ring-spin 12s linear infinite;
+  opacity:0;
+  animation-delay:0.5s;
+  /* fade ring in after petals */
+  animation-fill-mode:forwards;
+}
+/* We use a secondary keyframe so ring both fades-in AND spins */
+@keyframes ring-spin{
+  0%  {opacity:0;transform:rotate(0deg)}
+  5%  {opacity:0.55}
+  100%{opacity:0.55;transform:rotate(360deg)}
+}
+.nav-logo:hover .gcp-outer-ring{animation-duration:2s}
+
+/* Centre "G" mark pops in last */
+.gcp-center-mark{
+  opacity:0;
+  transform-origin:20px 20px;
+  animation:center-pop 0.4s 0.5s cubic-bezier(0.34,1.6,0.64,1) forwards;
+}
+@keyframes center-pop{
+  0%  {opacity:0;transform:scale(0)}
+  70% {transform:scale(1.15)}
+  100%{opacity:1;transform:scale(1)}
+}
+
+/* Continuous gentle pulse on the centre dot */
+.gcp-pulse-ring{
+  transform-origin:20px 20px;
+  animation:gcp-pulse 2.4s ease-in-out infinite;
+  opacity:0;
+  animation-delay:0.9s;
+}
+@keyframes gcp-pulse{
+  0%,100%{transform:scale(0.85);opacity:0}
+  40%    {transform:scale(1.4);opacity:0.3}
+  80%    {transform:scale(1.8);opacity:0}
+}
+
+/* Wordmark */
+.logo-wordmark{font-weight:800;font-size:1.18rem;letter-spacing:-0.03em;color:var(--ink);font-family:var(--sans)}
+.logo-wordmark .g {color:#4285F4}
+.logo-wordmark .o1{color:#EA4335}
+.logo-wordmark .o2{color:#FBBC05}
+.logo-wordmark .gl{color:#4285F4}
+.logo-wordmark .e {color:#34A853}
+
+/* Wordmark */
+.logo-wordmark{font-weight:800;font-size:1.18rem;letter-spacing:-0.03em;color:var(--ink);font-family:var(--sans)}
+.logo-wordmark .g {color:#4285F4}
+.logo-wordmark .o1{color:#EA4335}
+.logo-wordmark .o2{color:#FBBC05}
+.logo-wordmark .gl{color:#4285F4}
+.logo-wordmark .e {color:#34A853}
+
+/* Footer GCP logo variant (white version) */
+.gcp-logo-footer .gcp-petal-1{fill:#8ab4f8}
+.gcp-logo-footer .gcp-petal-2{fill:#f28b82}
+.gcp-logo-footer .gcp-petal-3{fill:#fdd663}
+.gcp-logo-footer .gcp-petal-4{fill:#81c995}
+.gcp-logo-footer .gcp-center-mark text{fill:#fff}
+.gcp-logo-footer .gcp-outer-ring{stroke:#ffffff55}
+
+/* ════ HERO BIG GCP LOGO ════ */
+.hero-gcp-logo-wrap{
+  position:absolute;
+  top:-60px;right:-80px;
+  width:320px;height:320px;
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  animation:hero-logo-fadein 1.2s 0.6s ease forwards;
+}
+@keyframes hero-logo-fadein{
+  from{opacity:0;transform:scale(0.7) rotate(-20deg)}
+  to{opacity:1;transform:scale(1) rotate(0deg)}
+}
+.hero-gcp-logo-svg{
+  width:100%;height:100%;overflow:visible;
+}
+/* Large petal draw-in — uses same .gcp-petal keyframe */
+.hero-petal{
+  opacity:0;
+  transform-origin:160px 160px;
+  animation:hero-petal-in 0.8s cubic-bezier(0.34,1.3,0.64,1) forwards;
+}
+.hero-petal-1{fill:#4285F4;animation-delay:0.7s}
+.hero-petal-2{fill:#EA4335;animation-delay:0.85s}
+.hero-petal-3{fill:#FBBC05;animation-delay:1.0s}
+.hero-petal-4{fill:#34A853;animation-delay:1.15s}
+@keyframes hero-petal-in{
+  0%  {opacity:0;transform:scale(0.2) rotate(-40deg)}
+  65% {opacity:0.9;transform:scale(1.06) rotate(3deg)}
+  100%{opacity:0.18;transform:scale(1) rotate(0deg)}
+}
+/* Big logo slow spin */
+.hero-ring-1{
+  transform-origin:160px 160px;
+  animation:ring-spin-slow 20s linear infinite;
+  opacity:0;animation-delay:1.5s;animation-fill-mode:forwards;
+}
+.hero-ring-2{
+  transform-origin:160px 160px;
+  animation:ring-spin-rev 30s linear infinite;
+  opacity:0;animation-delay:1.7s;animation-fill-mode:forwards;
+}
+@keyframes ring-spin-slow{
+  0%  {opacity:0;transform:rotate(0deg)}
+  5%  {opacity:0.35}
+  100%{opacity:0.35;transform:rotate(360deg)}
+}
+@keyframes ring-spin-rev{
+  0%  {opacity:0;transform:rotate(0deg)}
+  5%  {opacity:0.2}
+  100%{opacity:0.2;transform:rotate(-360deg)}
+}
+.hero-center-glow{
+  opacity:0;
+  transform-origin:160px 160px;
+  animation:hero-glow-in 0.6s 1.3s cubic-bezier(0.34,1.6,0.64,1) forwards;
+}
+@keyframes hero-glow-in{
+  0%  {opacity:0;transform:scale(0)}
+  70% {transform:scale(1.1)}
+  100%{opacity:1;transform:scale(1)}
+}
+/* Orbiting dot around big logo */
+.orbit-dot{
+  transform-origin:160px 160px;
+  animation:orbit-around 5s linear infinite;
+}
+.orbit-dot-2{animation-duration:8s;animation-direction:reverse}
+@keyframes orbit-around{
+  from{transform:rotate(0deg)}
+  to  {transform:rotate(360deg)}
+}
+
+.nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+.nav-links a{
+  font-size:0.875rem;font-weight:500;
+  color:var(--ink3);text-decoration:none;
+  letter-spacing:0.01em;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.active{color:var(--gblue);font-weight:600}
+
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn-sm-ghost{
+  font-size:0.83rem;font-weight:600;
+  padding:8px 18px;border-radius:8px;
+  border:1.5px solid var(--line2);
+  color:var(--ink2);background:transparent;
+  text-decoration:none;cursor:pointer;font-family:var(--sans);
+  transition:all 0.2s;
+}
+.btn-sm-ghost:hover{border-color:var(--gblue);color:var(--gblue);background:var(--gblue-dim)}
+.btn-sm-cta{
+  font-size:0.83rem;font-weight:700;
+  padding:9px 20px;border-radius:8px;
+  background:var(--gblue);color:#fff;
+  text-decoration:none;cursor:pointer;border:none;
+  font-family:var(--sans);
+  transition:all 0.2s;
+  box-shadow:0 2px 8px rgba(66,133,244,0.3);
+}
+.btn-sm-cta:hover{background:var(--gblue-d);transform:translateY(-1px);box-shadow:var(--shadow-blue)}
+
+/* ══════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════ */
+.hero{
+  padding:140px 60px 80px;
+  max-width:1320px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:60px;align-items:center;
+  min-height:100vh;
+}
+.hero-left{}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.75rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--gblue);
+  background:var(--gblue-dim);
+  border:1.5px solid rgba(66,133,244,0.2);
+  padding:6px 14px 6px 8px;border-radius:100px;
+  margin-bottom:24px;
+  animation:chip-in 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes chip-in{from{opacity:0;transform:translateY(12px) scale(0.9)}to{opacity:1;transform:none}}
+.chip-dot{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gblue);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.6rem;color:#fff;font-weight:800;
+}
+
+.hero-h1{
+  font-family:var(--serif);
+  font-size:clamp(3rem,5.5vw,4.8rem);
+  font-weight:900;line-height:1.06;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  margin-bottom:8px;
+  animation:hero-in 0.7s 0.1s ease both;
+}
+@keyframes hero-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.hero-h1 .line2{
+  font-style:italic;
+  background:linear-gradient(100deg,var(--gblue) 0%,var(--ggreen) 40%,var(--gyellow) 70%,var(--gred) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  background-size:200% auto;
+  animation:gradient-pan 4s linear infinite;
+}
+@keyframes gradient-pan{
+  0%{background-position:0% center}
+  100%{background-position:200% center}
+}
+
+.hero-sub{
+  font-size:1.1rem;font-weight:300;
+  color:var(--ink3);line-height:1.8;
+  max-width:500px;margin:20px 0 36px;
+  animation:hero-in 0.7s 0.2s ease both;
+}
+
+.hero-btns{
+  display:flex;gap:12px;flex-wrap:wrap;
+  animation:hero-in 0.7s 0.3s ease both;
+}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.95rem;font-weight:700;font-family:var(--sans);
+  padding:14px 28px;border-radius:10px;
+  background:var(--gblue);color:#fff;
+  text-decoration:none;border:none;cursor:pointer;
+  transition:all 0.25s;
+  box-shadow:0 4px 16px rgba(66,133,244,0.3);
+}
+.btn-primary:hover{background:var(--gblue-d);transform:translateY(-2px);box-shadow:var(--shadow-blue)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.95rem;font-weight:600;font-family:var(--sans);
+  padding:14px 28px;border-radius:10px;
+  background:var(--surface);color:var(--ink2);
+  text-decoration:none;border:1.5px solid var(--line2);
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-secondary:hover{border-color:var(--gblue);color:var(--gblue);background:var(--gblue-dim)}
+
+/* Hero Stats */
+.hero-stats{
+  display:flex;gap:0;
+  margin-top:48px;padding-top:32px;
+  border-top:1px solid var(--line);
+  animation:hero-in 0.7s 0.4s ease both;
+}
+.hs{flex:1;padding-right:24px;border-right:1px solid var(--line)}
+.hs:last-child{border-right:none;padding-right:0;padding-left:24px}
+.hs:not(:first-child):not(:last-child){padding-left:24px}
+.hs-num{
+  font-family:var(--serif);font-size:2rem;font-weight:700;
+  color:var(--ink);line-height:1;margin-bottom:4px;
+}
+.hs-label{font-size:0.78rem;color:var(--ink4);font-weight:500;letter-spacing:0.02em}
+
+/* Hero Right: GCP Console Card */
+.hero-right{
+  animation:hero-in 0.8s 0.2s ease both;
+  position:relative;
+}
+.console-card{
+  background:var(--ink);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,0.2);
+  font-size:0.82rem;
+}
+.console-bar{
+  background:#1a1e2e;
+  padding:12px 16px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#FF5F57}
+.dot-y{background:#FFBD2E}
+.dot-g{background:#28C840}
+.console-tab{
+  margin-left:12px;
+  font-size:0.72rem;font-weight:600;color:rgba(255,255,255,0.5);
+  padding:4px 12px;border-radius:6px;
+  border:1px solid rgba(255,255,255,0.1);
+  cursor:pointer;transition:all 0.2s;
+}
+.console-tab.active{color:#fff;background:rgba(66,133,244,0.25);border-color:rgba(66,133,244,0.4)}
+.console-body{padding:24px;font-family:'Courier New',monospace}
+.code-line{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:3px 0;
+  line-height:1.7;
+}
+.ln{color:rgba(255,255,255,0.2);font-size:0.72rem;min-width:20px;text-align:right;user-select:none;padding-top:1px}
+.c-comment{color:#6A9955}
+.c-keyword{color:#569CD6}
+.c-type{color:#4EC9B0}
+.c-string{color:#CE9178}
+.c-anno{color:#DCDCAA}
+.c-num{color:#B5CEA8}
+.c-plain{color:#D4D4D4}
+.c-gcp{color:#4285F4;font-weight:600}
+.c-method{color:#DCDCAA}
+.cursor-blink{
+  display:inline-block;width:8px;height:14px;
+  background:#4285F4;margin-left:2px;
+  animation:cursor 1s step-end infinite;
+  vertical-align:middle;
+}
+@keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+
+.console-footer{
+  background:#1a1e2e;
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cf-status{font-size:0.72rem;color:#34A853;display:flex;align-items:center;gap:6px}
+.cf-dot{width:6px;height:6px;border-radius:50%;background:#34A853;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.7)}}
+.cf-info{font-size:0.7rem;color:rgba(255,255,255,0.3)}
+
+/* Floating badges */
+.float-badge{
+  position:absolute;
+  background:var(--surface);
+  border:1.5px solid var(--line2);
+  border-radius:12px;
+  padding:10px 14px;
+  box-shadow:var(--shadow-md);
+  display:flex;align-items:center;gap:8px;
+  white-space:nowrap;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.fb-1{top:-20px;right:20px;animation-delay:0s}
+.fb-2{bottom:-16px;left:10px;animation-delay:-2s}
+.fb-3{top:40%;right:-24px;animation-delay:-4s}
+.fb-icon{font-size:1rem}
+.fb-text{font-size:0.75rem;font-weight:600;color:var(--ink2)}
+.fb-sub{font-size:0.68rem;color:var(--ink4);margin-top:1px}
+
+/* ══════════════════════════════════════════════
+   GCP COLOR BAR
+══════════════════════════════════════════════ */
+.color-bar{
+  height:4px;
+  background:linear-gradient(to right,
+    var(--gblue) 0%,var(--gblue) 25%,
+    var(--gred) 25%,var(--gred) 50%,
+    var(--gyellow) 50%,var(--gyellow) 75%,
+    var(--ggreen) 75%,var(--ggreen) 100%
+  );
+}
+
+/* ══════════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════════ */
+.section{max-width:1320px;margin:0 auto;padding:100px 60px}
+
+.s-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:14px;
+}
+.s-h2{
+  font-family:var(--serif);
+  font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:900;line-height:1.1;
+  letter-spacing:-0.025em;
+  color:var(--ink);margin-bottom:16px;
+}
+.s-h2 em{font-style:italic}
+.s-p{
+  font-size:1rem;font-weight:300;
+  color:var(--ink3);line-height:1.8;
+  max-width:540px;
+}
+.s-header{
+  display:flex;align-items:flex-end;
+  justify-content:space-between;
+  margin-bottom:60px;gap:24px;flex-wrap:wrap;
+}
+.s-link{
+  font-size:0.875rem;font-weight:600;
+  color:var(--gblue);text-decoration:none;
+  display:flex;align-items:center;gap:6px;
+  transition:gap 0.2s;align-self:flex-end;
+  padding-bottom:20px;
+}
+.s-link:hover{gap:10px}
+
+/* ══════════════════════════════════════════════
+   STATS BAND
+══════════════════════════════════════════════ */
+.stats-band{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.stats-inner{
+  max-width:1320px;margin:0 auto;padding:0 60px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.stat-block{
+  padding:40px 0;
+  border-right:1px solid var(--line);
+  padding-left:48px;
+  position:relative;
+  overflow:hidden;
+  transition:background 0.25s;
+  cursor:default;
+}
+.stat-block:first-child{padding-left:0}
+.stat-block:last-child{border-right:none}
+.stat-block::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s;
+}
+.stat-block:hover::before{transform:scaleX(1)}
+.stat-block:hover{background:var(--bg2)}
+.sb-1::before{background:var(--gblue)}
+.sb-2::before{background:var(--gred)}
+.sb-3::before{background:var(--gyellow)}
+.sb-4::before{background:var(--ggreen)}
+.stat-num{
+  font-family:var(--serif);font-size:2.6rem;font-weight:700;
+  line-height:1;margin-bottom:6px;letter-spacing:-0.03em;
+}
+.sb-1 .stat-num{color:var(--gblue)}
+.sb-2 .stat-num{color:var(--gred)}
+.sb-3 .stat-num{color:var(--gyellow)}
+.sb-4 .stat-num{color:var(--ggreen)}
+.stat-label{font-size:0.84rem;color:var(--ink3);font-weight:500}
+.stat-sub{font-size:0.72rem;color:var(--ink4);margin-top:4px}
+
+/* ══════════════════════════════════════════════
+   GCP SERVICES GRID
+══════════════════════════════════════════════ */
+.svc-bg{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+.svc-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.svc-card{
+  background:var(--bg);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:32px;
+  position:relative;overflow:hidden;
+  cursor:pointer;text-decoration:none;display:block;
+  transition:all 0.3s cubic-bezier(0.34,1.2,0.64,1);
+}
+.svc-card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  transition:transform 0.3s;
+  transform:scaleX(0);transform-origin:left;
+}
+.svc-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.svc-card:hover::before{transform:scaleX(1)}
+.svc-card:hover .svc-arrow{opacity:1;transform:translate(0,0)}
+
+/* Color variants */
+.svc-blue::before,.svc-blue .svc-icon-bg{background:var(--gblue)}
+.svc-red::before,.svc-red .svc-icon-bg{background:var(--gred)}
+.svc-yellow::before,.svc-yellow .svc-icon-bg{background:var(--gyellow)}
+.svc-green::before,.svc-green .svc-icon-bg{background:var(--ggreen)}
+.svc-blue2::before,.svc-blue2 .svc-icon-bg{background:#1967D2}
+.svc-green2::before,.svc-green2 .svc-icon-bg{background:#0D652D}
+
+.svc-card:hover.svc-blue{border-color:rgba(66,133,244,0.3);background:linear-gradient(135deg,#FAFBFF,var(--gblue-l))}
+.svc-card:hover.svc-red{border-color:rgba(234,67,53,0.2);background:linear-gradient(135deg,#FAFBFF,var(--gred-l))}
+.svc-card:hover.svc-yellow{border-color:rgba(251,188,5,0.3);background:linear-gradient(135deg,#FAFBFF,var(--gyellow-l))}
+.svc-card:hover.svc-green{border-color:rgba(52,168,83,0.2);background:linear-gradient(135deg,#FAFBFF,var(--ggreen-l))}
+.svc-card:hover.svc-blue2{border-color:rgba(25,103,210,0.3);background:linear-gradient(135deg,#FAFBFF,#E8F0FE)}
+.svc-card:hover.svc-green2{border-color:rgba(13,101,45,0.2);background:linear-gradient(135deg,#FAFBFF,#E6F4EA)}
+
+.svc-icon-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.svc-icon-bg{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;flex-shrink:0;
+}
+.svc-arrow{
+  font-size:1.1rem;color:var(--gblue);
+  opacity:0;transform:translate(-6px,6px);
+  transition:all 0.25s;
+}
+.svc-name{
+  font-weight:700;font-size:1.05rem;
+  color:var(--ink);margin-bottom:8px;
+  letter-spacing:-0.01em;line-height:1.3;
+}
+.svc-desc{
+  font-size:0.84rem;font-weight:400;
+  color:var(--ink3);line-height:1.7;
+  margin-bottom:20px;
+}
+.svc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.svc-tag{
+  font-size:0.7rem;font-weight:600;
+  padding:3px 10px;border-radius:100px;
+  letter-spacing:0.02em;
+}
+.svc-blue .svc-tag{background:var(--gblue-dim);color:var(--gblue-d)}
+.svc-red .svc-tag{background:var(--gred-dim);color:#B31412}
+.svc-yellow .svc-tag{background:var(--gyellow-dim);color:#865C00}
+.svc-green .svc-tag{background:var(--ggreen-dim);color:#0D652D}
+.svc-blue2 .svc-tag{background:#E8F0FE;color:#1967D2}
+.svc-green2 .svc-tag{background:#E6F4EA;color:#0D652D}
+.svc-divider{height:1px;background:var(--line);margin-bottom:16px}
+.svc-footer{display:flex;align-items:center;justify-content:space-between}
+.svc-link-text{font-size:0.78rem;font-weight:600;transition:color 0.2s}
+.svc-blue .svc-link-text{color:var(--gblue)}
+.svc-red .svc-link-text{color:var(--gred)}
+.svc-yellow .svc-link-text{color:#865C00}
+.svc-green .svc-link-text{color:var(--ggreen)}
+.svc-blue2 .svc-link-text{color:#1967D2}
+.svc-green2 .svc-link-text{color:#0D652D}
+
+/* ══════════════════════════════════════════════
+   JAVA + GCP ARCHITECTURE
+══════════════════════════════════════════════ */
+.arch-section{background:var(--bg)}
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+
+.arch-diagram{
+  background:var(--surface);
+  border:1.5px solid var(--line);
+  border-radius:20px;
+  padding:32px;
+  box-shadow:var(--shadow-md);
+  position:relative;
+}
+.arch-diagram-title{
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink4);margin-bottom:24px;
+  display:flex;align-items:center;gap:8px;
+}
+.arch-diagram-title::before{content:'';width:16px;height:2px;background:var(--gblue)}
+
+.arch-layers{display:flex;flex-direction:column;gap:12px}
+.arch-layer{
+  border-radius:12px;padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:all 0.25s;border:1.5px solid transparent;
+}
+.arch-layer:hover{transform:translateX(4px)}
+.al-blue{background:var(--gblue-dim);border-color:rgba(66,133,244,0.2)}
+.al-blue:hover{background:#D2E3FC;border-color:rgba(66,133,244,0.35)}
+.al-green{background:var(--ggreen-dim);border-color:rgba(52,168,83,0.15)}
+.al-green:hover{background:#D6F5E3;border-color:rgba(52,168,83,0.3)}
+.al-yellow{background:var(--gyellow-dim);border-color:rgba(251,188,5,0.2)}
+.al-yellow:hover{background:#FEF3CD;border-color:rgba(251,188,5,0.4)}
+.al-red{background:var(--gred-dim);border-color:rgba(234,67,53,0.15)}
+.al-red:hover{background:#FCE8E6;border-color:rgba(234,67,53,0.3)}
+
+.al-icon{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;background:#fff;
+  box-shadow:var(--shadow-sm);
+}
+.al-info{flex:1}
+.al-title{font-weight:700;font-size:0.88rem;color:var(--ink);line-height:1.2}
+.al-sub{font-size:0.75rem;color:var(--ink3);margin-top:2px}
+.al-badge{
+  font-size:0.65rem;font-weight:700;
+  padding:3px 8px;border-radius:100px;
+  letter-spacing:0.04em;background:#fff;
+}
+.al-blue .al-badge{color:var(--gblue)}
+.al-green .al-badge{color:var(--ggreen)}
+.al-yellow .al-badge{color:#865C00}
+.al-red .al-badge{color:var(--gred)}
+
+/* Right column points */
+.arch-points{display:flex;flex-direction:column;gap:24px}
+.arch-point{
+  display:flex;gap:16px;
+  padding:20px;border-radius:14px;
+  border:1.5px solid var(--line);
+  background:var(--surface);
+  transition:all 0.25s;cursor:pointer;
+}
+.arch-point:hover{box-shadow:var(--shadow-sm);border-color:var(--line2);transform:translateY(-2px)}
+.ap-num{
+  font-family:var(--serif);font-size:1.6rem;font-weight:700;
+  line-height:1;flex-shrink:0;min-width:36px;
+}
+.ap-num-blue{color:var(--gblue)}
+.ap-num-red{color:var(--gred)}
+.ap-num-yellow{color:var(--gyellow)}
+.ap-num-green{color:var(--ggreen)}
+.ap-title{font-weight:700;font-size:0.95rem;color:var(--ink);margin-bottom:6px}
+.ap-desc{font-size:0.83rem;font-weight:400;color:var(--ink3);line-height:1.65}
+
+/* ══════════════════════════════════════════════
+   JAVA CODE FEATURES
+══════════════════════════════════════════════ */
+.features-bg{background:var(--ink);color:var(--text)}
+.features-bg .s-h2{color:#fff}
+.features-bg .s-p{color:rgba(255,255,255,0.6)}
+.features-bg .s-eyebrow{color:var(--gyellow)}
+
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.feat-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px;padding:28px;
+  transition:all 0.25s;cursor:pointer;
+}
+.feat-card:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.15);transform:translateY(-2px)}
+.feat-icon{font-size:1.5rem;margin-bottom:14px}
+.feat-title{font-weight:700;font-size:1rem;color:#fff;margin-bottom:8px}
+.feat-desc{font-size:0.84rem;font-weight:300;color:rgba(255,255,255,0.55);line-height:1.7}
+
+.code-showcase{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px;padding:0;overflow:hidden;
+  grid-column:span 2;
+}
+.code-showcase-bar{
+  padding:14px 20px;
+  background:rgba(255,255,255,0.05);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.code-lang-tabs{display:flex;gap:8px}
+.lang-tab{
+  font-size:0.75rem;font-weight:600;
+  padding:5px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.1);
+  color:rgba(255,255,255,0.4);background:transparent;
+  cursor:pointer;font-family:var(--sans);transition:all 0.2s;
+}
+.lang-tab.active{background:var(--gblue);border-color:var(--gblue);color:#fff}
+.lang-tab:hover:not(.active){border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.7)}
+.code-block{
+  padding:24px 28px;
+  font-family:'Courier New',monospace;
+  font-size:0.82rem;line-height:1.8;
+}
+
+/* ══════════════════════════════════════════════
+   USE CASES
+══════════════════════════════════════════════ */
+.cases-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.case-card{
+  background:var(--surface);
+  border:1.5px solid var(--line);
+  border-radius:16px;overflow:hidden;
+  transition:all 0.3s;cursor:pointer;
+  position:relative;
+}
+.case-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
+.case-card:hover .cc-bar{transform:scaleX(1)}
+.cc-bar{
+  height:4px;width:100%;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s;position:absolute;top:0;
+}
+.cc-blue .cc-bar{background:var(--gblue)}
+.cc-red .cc-bar{background:var(--gred)}
+.cc-green .cc-bar{background:var(--ggreen)}
+.cc-yellow .cc-bar{background:var(--gyellow)}
+
+.cc-visual{
+  height:140px;display:flex;align-items:center;justify-content:center;
+  font-size:3rem;position:relative;overflow:hidden;
+}
+.cc-blue .cc-visual{background:linear-gradient(135deg,#E8F0FE,#D2E3FC)}
+.cc-red .cc-visual{background:linear-gradient(135deg,#FCE8E6,#FADAD7)}
+.cc-green .cc-visual{background:linear-gradient(135deg,#E6F4EA,#D6F5E3)}
+.cc-yellow .cc-visual{background:linear-gradient(135deg,#FEF3CD,#FEEFC3)}
+.cc-body{padding:24px}
+.cc-cat{
+  font-size:0.7rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:3px 10px;border-radius:100px;margin-bottom:12px;
+  display:inline-block;
+}
+.cc-blue .cc-cat{background:var(--gblue-dim);color:var(--gblue-d)}
+.cc-red .cc-cat{background:var(--gred-dim);color:#B31412}
+.cc-green .cc-cat{background:var(--ggreen-dim);color:#0D652D}
+.cc-yellow .cc-cat{background:var(--gyellow-dim);color:#865C00}
+.cc-title{font-weight:700;font-size:0.95rem;color:var(--ink);line-height:1.35;margin-bottom:8px}
+.cc-text{font-size:0.82rem;font-weight:400;color:var(--ink3);line-height:1.65}
+.cc-footer{
+  padding:14px 24px;
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.cc-metric{font-size:0.78rem;font-weight:700}
+.cc-blue .cc-metric{color:var(--gblue)}
+.cc-red .cc-metric{color:var(--gred)}
+.cc-green .cc-metric{color:var(--ggreen)}
+.cc-yellow .cc-metric{color:#865C00}
+
+/* ══════════════════════════════════════════════
+   MARQUEE / PARTNER STRIP
+══════════════════════════════════════════════ */
+.marquee-bg{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:20px 0;overflow:hidden;position:relative;
+}
+.marquee-bg::before,.marquee-bg::after{
+  content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2;
+}
+.marquee-bg::before{left:0;background:linear-gradient(to right,var(--surface),transparent)}
+.marquee-bg::after{right:0;background:linear-gradient(to left,var(--surface),transparent)}
+.marquee-track{
+  display:flex;gap:0;width:max-content;
+  animation:marquee-left 35s linear infinite;
+}
+.marquee-track:hover{animation-play-state:paused}
+@keyframes marquee-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.m-item{
+  display:flex;align-items:center;gap:10px;
+  padding:0 32px;white-space:nowrap;
+  font-size:0.82rem;font-weight:600;
+  color:var(--ink3);
+  border-right:1px solid var(--line);
+}
+.m-icon{font-size:1.1rem}
+.m-dot-b{width:6px;height:6px;border-radius:50%;background:var(--gblue);flex-shrink:0}
+.m-dot-r{width:6px;height:6px;border-radius:50%;background:var(--gred);flex-shrink:0}
+.m-dot-y{width:6px;height:6px;border-radius:50%;background:var(--gyellow);flex-shrink:0}
+.m-dot-g{width:6px;height:6px;border-radius:50%;background:var(--ggreen);flex-shrink:0}
+
+/* ══════════════════════════════════════════════
+   PRICING
+══════════════════════════════════════════════ */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.price-card{
+  background:var(--surface);
+  border:1.5px solid var(--line);
+  border-radius:20px;padding:36px;
+  position:relative;overflow:hidden;
+  transition:all 0.3s;
+}
+.price-card.featured{
+  border-color:var(--gblue);
+  box-shadow:0 0 0 4px rgba(66,133,244,0.08),var(--shadow-md);
+}
+.price-card:hover:not(.featured){border-color:var(--line2);box-shadow:var(--shadow-md);transform:translateY(-3px)}
+.price-badge{
+  position:absolute;top:20px;right:20px;
+  font-size:0.7rem;font-weight:700;
+  padding:4px 10px;border-radius:100px;
+  background:var(--gblue);color:#fff;
+  letter-spacing:0.04em;
+}
+.price-tier{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink4);margin-bottom:12px}
+.price-name{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--ink);margin-bottom:16px;letter-spacing:-0.02em}
+.price-amount{display:flex;align-items:baseline;gap:4px;margin-bottom:6px}
+.price-curr{font-size:1.1rem;font-weight:600;color:var(--ink2);margin-top:4px}
+.price-num{font-family:var(--serif);font-size:3rem;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-0.03em}
+.price-period{font-size:0.85rem;color:var(--ink4)}
+.price-desc{font-size:0.84rem;color:var(--ink3);margin-bottom:28px;line-height:1.6}
+.price-divider{height:1px;background:var(--line);margin-bottom:24px}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.price-features li{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.85rem;color:var(--ink2);
+}
+.pf-check{font-size:0.8rem}
+.pf-blue .pf-check{color:var(--gblue)}
+.pf-green .pf-check{color:var(--ggreen)}
+.pf-yellow .pf-check{color:var(--gyellow)}
+.btn-plan-blue{
+  width:100%;padding:13px;border-radius:10px;
+  background:var(--gblue);color:#fff;
+  font-weight:700;font-size:0.9rem;
+  border:none;cursor:pointer;font-family:var(--sans);
+  transition:all 0.2s;
+}
+.btn-plan-blue:hover{background:var(--gblue-d);box-shadow:var(--shadow-blue)}
+.btn-plan-outline{
+  width:100%;padding:13px;border-radius:10px;
+  background:transparent;color:var(--gblue);
+  font-weight:700;font-size:0.9rem;
+  border:1.5px solid var(--gblue);
+  cursor:pointer;font-family:var(--sans);
+  transition:all 0.2s;
+}
+.btn-plan-outline:hover{background:var(--gblue-dim)}
+
+/* ══════════════════════════════════════════════
+   CTA BANNER
+══════════════════════════════════════════════ */
+.cta-wrap{max-width:1320px;margin:0 auto;padding:80px 60px}
+.cta-banner{
+  background:var(--ink);
+  border-radius:24px;
+  padding:72px 80px;
+  display:grid;grid-template-columns:1fr auto;
+  gap:40px;align-items:center;
+  position:relative;overflow:hidden;
+}
+.cta-banner::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,
+    rgba(66,133,244,0.15) 0%,
+    rgba(52,168,83,0.05) 35%,
+    transparent 65%
+  );
+}
+.cta-gfx{
+  position:absolute;right:0;top:0;bottom:0;
+  width:400px;
+  background:linear-gradient(135deg,
+    rgba(251,188,5,0.06) 0%,
+    rgba(234,67,53,0.06) 50%,
+    transparent 100%
+  );
+}
+.cta-left{position:relative;z-index:1}
+.cta-h2{
+  font-family:var(--serif);font-size:2.4rem;font-weight:700;
+  color:#fff;line-height:1.2;letter-spacing:-0.025em;margin-bottom:12px;
+}
+.cta-h2 em{font-style:italic;color:var(--gyellow)}
+.cta-sub{font-size:1rem;font-weight:300;color:rgba(255,255,255,0.6);line-height:1.7}
+.cta-right{
+  display:flex;flex-direction:column;gap:12px;
+  position:relative;z-index:1;min-width:220px;
+}
+.btn-cta-white{
+  padding:14px 28px;border-radius:10px;
+  background:#fff;color:var(--ink);
+  font-weight:700;font-size:0.95rem;
+  border:none;cursor:pointer;font-family:var(--sans);
+  text-decoration:none;display:block;text-align:center;
+  transition:all 0.2s;
+  box-shadow:0 4px 16px rgba(0,0,0,0.2);
+}
+.btn-cta-white:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.25)}
+.btn-cta-ghost-w{
+  padding:13px 28px;border-radius:10px;
+  background:transparent;color:rgba(255,255,255,0.8);
+  font-weight:600;font-size:0.9rem;
+  border:1.5px solid rgba(255,255,255,0.2);
+  cursor:pointer;font-family:var(--sans);
+  text-decoration:none;display:block;text-align:center;
+  transition:all 0.2s;
+}
+.btn-cta-ghost-w:hover{border-color:rgba(255,255,255,0.4);color:#fff}
+.cta-note{font-size:0.75rem;color:rgba(255,255,255,0.35);text-align:center}
+
+/* ══════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════ */
+footer{
+  background:var(--ink);
+  color:rgba(255,255,255,0.5);
+}
+.footer-inner{max-width:1320px;margin:0 auto;padding:64px 60px 32px}
+.footer-top{
+  display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;
+  gap:48px;padding-bottom:48px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  margin-bottom:28px;
+}
+.footer-brand p{font-size:0.85rem;font-weight:300;line-height:1.75;margin-top:12px;max-width:300px;color:rgba(255,255,255,0.4)}
+.footer-gcp-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:16px;font-size:0.72rem;font-weight:600;
+  padding:6px 12px;border-radius:8px;
+  background:rgba(66,133,244,0.15);
+  border:1px solid rgba(66,133,244,0.25);
+  color:var(--azure2, #8ab4f8);
+}
+.footer-col-title{
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);margin-bottom:16px;
+}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-links a{
+  font-size:0.85rem;font-weight:400;
+  color:rgba(255,255,255,0.4);text-decoration:none;
+  transition:color 0.2s;
+}
+.footer-links a:hover{color:rgba(255,255,255,0.8)}
+.footer-bottom{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  font-size:0.8rem;color:rgba(255,255,255,0.25);
+}
+.footer-gcolors{display:flex;gap:6px}
+.fc{width:10px;height:10px;border-radius:50%}
+
+/* ══════════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════════ */
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.65s ease,transform 0.65s ease;
+}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:0.08s}
+.reveal.d2{transition-delay:0.16s}
+.reveal.d3{transition-delay:0.24s}
+.reveal.d4{transition-delay:0.32s}
+.reveal.d5{transition-delay:0.40s}
+.reveal.d6{transition-delay:0.48s}
+
+/* ══════════════════════════════════════════════
+   ANIMATED UNDERLINE HEADING ACCENT
+══════════════════════════════════════════════ */
+.underline-accent{
+  position:relative;display:inline-block;
+}
+.underline-accent::after{
+  content:'';
+  position:absolute;
+  bottom:-4px;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--gblue),var(--ggreen),var(--gyellow),var(--gred));
+  border-radius:2px;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.5s 0.2s;
+}
+.reveal.in .underline-accent::after{transform:scaleX(1)}
+
+/* Misc utilities */
+.text-center{text-align:center}
+.mb4{margin-bottom:4px}
+.gcp-4color{
+  display:inline-flex;gap:6px;align-items:center;
+}
+.gcp-dot{width:8px;height:8px;border-radius:50%}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED BACKGROUND -->
+<div class="mesh-bg">
+  <div class="mesh-orb orb-1"></div>
+  <div class="mesh-orb orb-2"></div>
+  <div class="mesh-orb orb-3"></div>
+  <div class="mesh-orb orb-4"></div>
+</div>
+
+<!-- GCP COLOR BAR -->
+<div class="color-bar" style="position:fixed;top:0;left:0;right:0;z-index:600;height:3px;
+  background:linear-gradient(to right,#4285F4 0%,#4285F4 25%,#EA4335 25%,#EA4335 50%,#FBBC05 50%,#FBBC05 75%,#34A853 75%,#34A853 100%)"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar" style="top:3px">
+  <a class="nav-logo" href="#">
+    <!-- Animated GCP Logo SVG -->
+    <div class="gcp-logo-wrap">
+      <svg class="gcp-logo-svg" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <!-- Pulse ring behind everything -->
+        <circle class="gcp-pulse-ring" cx="20" cy="20" r="16" fill="none" stroke="#4285F4" stroke-width="1.5"/>
+        <!-- Dashed outer orbit ring -->
+        <circle class="gcp-outer-ring" cx="20" cy="20" r="18" stroke="#4285F4"/>
+        <!-- 4 coloured petal segments forming the GCP hexagon cloud shape -->
+        <!-- Blue – top-left arc -->
+        <path class="gcp-petal gcp-petal-1"
+          d="M20 4
+             C13.5 4 8.2 8.1 6.5 13.8
+             L20 13.8 Z"/>
+        <!-- Red – top-right arc -->
+        <path class="gcp-petal gcp-petal-2"
+          d="M20 4
+             C26.5 4 31.8 8.1 33.5 13.8
+             L20 13.8 Z"/>
+        <!-- Yellow – bottom-right arc -->
+        <path class="gcp-petal gcp-petal-3"
+          d="M33.5 13.8
+             C35.2 19.5 33.2 25.6 28.6 29.2
+             L20 20 Z"/>
+        <!-- Green – bottom arc -->
+        <path class="gcp-petal gcp-petal-4"
+          d="M28.6 29.2
+             C24.4 32.8 18 33.8 12.5 31.5
+             C8.2 29.7 5.5 26 4.5 21.8
+             L20 20 Z"/>
+        <!-- Inner white circle that creates the "hollow" cloud shape -->
+        <circle cx="20" cy="20" r="8.5" fill="white"/>
+        <!-- Centre "G" mark -->
+        <g class="gcp-center-mark">
+          <circle cx="20" cy="20" r="7" fill="white"/>
+          <text x="20" y="24.5"
+            text-anchor="middle"
+            font-family="'Plus Jakarta Sans',Arial,sans-serif"
+            font-weight="800"
+            font-size="11"
+            fill="#4285F4"
+            letter-spacing="-0.5">G</text>
+        </g>
+      </svg>
+    </div>
+    <span class="logo-wordmark">Cloud<span class="g">J</span><span class="o1">a</span><span class="o2">v</span><span class="gl">a</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services" class="active">GCP Services</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#features">Java SDK</a></li>
+    <li><a href="#usecases">Use Cases</a></li>
+    <li><a href="#docs">Docs</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#" class="btn-sm-ghost">Sign In</a>
+    <a href="#" class="btn-sm-cta">Start Free →</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero" style="padding-top:160px">
+    <div class="hero-left">
+      <div class="hero-chip">
+        <svg width="20" height="20" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+          <path class="gcp-petal gcp-petal-1" d="M20 4 C13.5 4 8.2 8.1 6.5 13.8 L20 13.8 Z"/>
+          <path class="gcp-petal gcp-petal-2" d="M20 4 C26.5 4 31.8 8.1 33.5 13.8 L20 13.8 Z"/>
+          <path class="gcp-petal gcp-petal-3" d="M33.5 13.8 C35.2 19.5 33.2 25.6 28.6 29.2 L20 20 Z"/>
+          <path class="gcp-petal gcp-petal-4" d="M28.6 29.2 C24.4 32.8 18 33.8 12.5 31.5 C8.2 29.7 5.5 26 4.5 21.8 L20 20 Z"/>
+          <circle cx="20" cy="20" r="8" fill="white"/>
+          <text x="20" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-weight="800" font-size="10" fill="#4285F4">G</text>
+        </svg>
+        Google Cloud Partner · Java SDK v4.x
+      </div>
+      <h1 class="hero-h1">
+        Enterprise Java<br>
+        <span class="line2">Runs Beautifully</span><br>
+        on Google Cloud
+      </h1>
+      <p class="hero-sub">Deploy, scale, and manage your Java applications on GCP — with native SDKs, managed services, and infrastructure that auto-scales to billions of requests.</p>
+      <div class="hero-btns">
+        <a href="#services" class="btn-primary">Explore GCP Services ↓</a>
+        <a href="#features" class="btn-secondary">⟶ Java SDK Docs</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hs">
+          <div class="hs-num" data-count="99.99">0</div>
+          <div class="hs-label">% SLA Uptime</div>
+        </div>
+        <div class="hs">
+          <div class="hs-num" data-count="200" data-suffix="+">0</div>
+          <div class="hs-label">GCP Services</div>
+        </div>
+        <div class="hs">
+          <div class="hs-num" data-count="40" data-suffix="+">0</div>
+          <div class="hs-label">Global Regions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Console Card -->
+    <div class="hero-right">
+
+      <!-- BIG decorative animated GCP Logo (background layer) -->
+      <div class="hero-gcp-logo-wrap">
+        <svg class="hero-gcp-logo-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <circle class="hero-ring-1" cx="160" cy="160" r="148" fill="none" stroke="#4285F4" stroke-width="1" stroke-dasharray="8 6" stroke-linecap="round"/>
+          <circle class="hero-ring-2" cx="160" cy="160" r="130" fill="none" stroke="#34A853" stroke-width="0.8" stroke-dasharray="4 8" stroke-linecap="round"/>
+          <g class="orbit-dot"><circle cx="160" cy="12" r="5" fill="#4285F4" opacity="0.8"/></g>
+          <g class="orbit-dot-2"><circle cx="160" cy="30" r="3.5" fill="#EA4335" opacity="0.6"/></g>
+          <path class="hero-petal hero-petal-1" d="M160 32 C121 32 88 56 74 90 L160 90 Z"/>
+          <path class="hero-petal hero-petal-2" d="M160 32 C199 32 232 56 246 90 L160 90 Z"/>
+          <path class="hero-petal hero-petal-3" d="M246 90 C260 124 252 162 228 186 L160 160 Z"/>
+          <path class="hero-petal hero-petal-4" d="M228 186 C205 210 170 222 136 215 C108 208 88 190 78 165 L160 160 Z"/>
+          <circle cx="160" cy="155" r="68" fill="white" opacity="0.05"/>
+          <g class="hero-center-glow">
+            <circle cx="160" cy="155" r="52" fill="white" opacity="0.05"/>
+            <text x="160" y="175" text-anchor="middle"
+              font-family="'Plus Jakarta Sans',Arial,sans-serif"
+              font-weight="900" font-size="68" fill="#4285F4" opacity="0.08" letter-spacing="-2">G</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="float-badge fb-1">
+        <span class="fb-icon">⚡</span>
+        <div>
+          <div class="fb-text">Auto-scaled to 10k RPS</div>
+          <div class="fb-sub">Cloud Run · us-central1</div>
+        </div>
+      </div>
+      <div class="float-badge fb-2">
+        <span class="fb-icon">✅</span>
+        <div>
+          <div class="fb-text">Build passed · v2.4.1</div>
+          <div class="fb-sub">Cloud Build pipeline</div>
+        </div>
+      </div>
+      <div class="float-badge fb-3">
+        <span class="fb-icon">🔒</span>
+        <div>
+          <div class="fb-text">IAM policies active</div>
+          <div class="fb-sub">Cloud Security</div>
+        </div>
+      </div>
+
+      <div class="console-card">
+        <div class="console-bar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <div class="console-tab active">GCPConfig.java</div>
+          <div class="console-tab">pom.xml</div>
+          <div class="console-tab">Dockerfile</div>
+        </div>
+        <div class="console-body">
+          <div class="code-line"><span class="ln">1</span><span class="c-comment">// ☁️ GCP Java Client Library Setup</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="c-keyword">import </span><span class="c-gcp">com.google.cloud.storage</span><span class="c-plain">.Storage;</span></div>
+          <div class="code-line"><span class="ln">3</span><span class="c-keyword">import </span><span class="c-gcp">com.google.cloud.bigquery</span><span class="c-plain">.BigQuery;</span></div>
+          <div class="code-line"><span class="ln">4</span><span class="c-keyword">import </span><span class="c-gcp">com.google.cloud.pubsub.v1</span><span class="c-plain">.Publisher;</span></div>
+          <div class="code-line"><span class="ln">5</span><span class="c-plain">&nbsp;</span></div>
+          <div class="code-line"><span class="ln">6</span><span class="c-keyword">public class </span><span class="c-type">GCPConfig </span><span class="c-plain">{</span></div>
+          <div class="code-line"><span class="ln">7</span><span class="c-plain">&nbsp;&nbsp;</span><span class="c-anno">@Bean</span></div>
+          <div class="code-line"><span class="ln">8</span><span class="c-plain">&nbsp;&nbsp;</span><span class="c-keyword">public </span><span class="c-type">Storage </span><span class="c-method">storageClient</span><span class="c-plain">() {</span></div>
+          <div class="code-line"><span class="ln">9</span><span class="c-plain">&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="c-keyword">return </span><span class="c-type">StorageOptions</span><span class="c-plain">.</span><span class="c-method">getDefaultInstance</span><span class="c-plain">()</span></div>
+          <div class="code-line"><span class="ln">10</span><span class="c-plain">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</span><span class="c-method">getService</span><span class="c-plain">();</span></div>
+          <div class="code-line"><span class="ln">11</span><span class="c-plain">&nbsp;&nbsp;}</span></div>
+          <div class="code-line"><span class="ln">12</span><span class="c-plain">&nbsp;&nbsp;</span><span class="c-anno">@Value</span><span class="c-plain">(</span><span class="c-string">"${gcp.project-id}"</span><span class="c-plain">)</span></div>
+          <div class="code-line"><span class="ln">13</span><span class="c-plain">&nbsp;&nbsp;</span><span class="c-keyword">private </span><span class="c-type">String </span><span class="c-plain">projectId;</span></div>
+          <div class="code-line"><span class="ln">14</span><span class="c-plain">}</span><span class="cursor-blink"></span></div>
+        </div>
+        <div class="console-footer">
+          <div class="cf-status"><span class="cf-dot"></span>Connected to GCP Project</div>
+          <div class="cf-info">Java 21 LTS · Spring Boot 3.2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat-block sb-1 reveal">
+      <div class="stat-num">5B+</div>
+      <div class="stat-label">API calls processed daily</div>
+      <div class="stat-sub">via GCP infrastructure</div>
+    </div>
+    <div class="stat-block sb-2 reveal d1">
+      <div class="stat-num">340+</div>
+      <div class="stat-label">Enterprise Java clients</div>
+      <div class="stat-sub">across 60+ countries</div>
+    </div>
+    <div class="stat-block sb-3 reveal d2">
+      <div class="stat-num">< 4ms</div>
+      <div class="stat-label">Average API latency</div>
+      <div class="stat-sub">Cloud Run p99</div>
+    </div>
+    <div class="stat-block sb-4 reveal d3">
+      <div class="stat-num">99.99%</div>
+      <div class="stat-label">SLA uptime guarantee</div>
+      <div class="stat-sub">Multi-region deployments</div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-bg">
+  <div class="marquee-track">
+    <div class="m-item"><span class="m-dot-b"></span><span class="m-icon">☁️</span>Google Compute Engine</div>
+    <div class="m-item"><span class="m-dot-r"></span><span class="m-icon">🏃</span>Cloud Run</div>
+    <div class="m-item"><span class="m-dot-y"></span><span class="m-icon">⚡</span>Cloud Functions</div>
+    <div class="m-item"><span class="m-dot-g"></span><span class="m-icon">🐳</span>Google Kubernetes Engine</div>
+    <div class="m-item"><span class="m-dot-b"></span><span class="m-icon">🗄️</span>Cloud Spanner</div>
+    <div class="m-item"><span class="m-dot-r"></span><span class="m-icon">📊</span>BigQuery</div>
+    <div class="m-item"><span class="m-dot-y"></span><span class="m-icon">📬</span>Cloud Pub/Sub</div>
+    <div class="m-item"><span class="m-dot-g"></span><span class="m-icon">🧠</span>Vertex AI</div>
+    <div class="m-item"><span class="m-dot-b"></span><span class="m-icon">🔒</span>Cloud IAM</div>
+    <div class="m-item"><span class="m-dot-r"></span><span class="m-icon">📦</span>Cloud Storage</div>
+    <div class="m-item"><span class="m-dot-y"></span><span class="m-icon">🌐</span>Cloud CDN</div>
+    <div class="m-item"><span class="m-dot-g"></span><span class="m-icon">📈</span>Cloud Monitoring</div>
+    <!-- duplicate -->
+    <div class="m-item"><span class="m-dot-b"></span><span class="m-icon">☁️</span>Google Compute Engine</div>
+    <div class="m-item"><span class="m-dot-r"></span><span class="m-icon">🏃</span>Cloud Run</div>
+    <div class="m-item"><span class="m-dot-y"></span><span class="m-icon">⚡</span>Cloud Functions</div>
+    <div class="m-item"><span class="m-dot-g"></span><span class="m-icon">🐳</span>Google Kubernetes Engine</div>
+    <div class="m-item"><span class="m-dot-b"></span><span class="m-icon">🗄️</span>Cloud Spanner</div>
+    <div class="m-item"><span class="m-dot-r"></span><span class="m-icon">📊</span>BigQuery</div>
+    <div class="m-item"><span class="m-dot-y"></span><span class="m-icon">📬</span>Cloud Pub/Sub</div>
+    <div class="m-item"><span class="m-dot-g"></span><span class="m-icon">🧠</span>Vertex AI</div>
+    <div class="m-item"><span class="m-dot-b"></span><span class="m-icon">🔒</span>Cloud IAM</div>
+    <div class="m-item"><span class="m-dot-r"></span><span class="m-icon">📦</span>Cloud Storage</div>
+    <div class="m-item"><span class="m-dot-y"></span><span class="m-icon">🌐</span>Cloud CDN</div>
+    <div class="m-item"><span class="m-dot-g"></span><span class="m-icon">📈</span>Cloud Monitoring</div>
+  </div>
+</div>
+
+<!-- GCP SERVICES -->
+<div class="svc-bg" id="services">
+  <div class="section">
+    <div class="s-header reveal">
+      <div>
+        <div class="s-eyebrow" style="color:var(--gblue)">// GCP Services for Java</div>
+        <h2 class="s-h2">Everything You Need to<br><em><span class="underline-accent">Build & Scale</span></em> on Google Cloud</h2>
+        <p class="s-p" style="margin-top:14px">Native Java client libraries for every GCP service — type-safe, idiomatic, and production-ready.</p>
+      </div>
+      <a href="#" class="s-link" style="color:var(--gblue)">View all 200+ services →</a>
+    </div>
+
+    <div class="svc-grid">
+
+      <!-- Compute -->
+      <a class="svc-card svc-blue reveal" href="#" style="text-decoration:none">
+        <div class="svc-icon-row">
+          <div class="svc-icon-bg" style="background:#E8F0FE;color:#1967D2">🏃</div>
+          <span class="svc-arrow">↗</span>
+        </div>
+        <div class="svc-name">Cloud Run + GKE</div>
+        <div class="svc-desc">Deploy containerised Java Spring Boot apps instantly. Zero-config autoscaling from 0 to millions of requests with full Kubernetes power via GKE.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Spring Boot</span>
+          <span class="svc-tag">Quarkus</span>
+          <span class="svc-tag">Knative</span>
+          <span class="svc-tag">Helm Charts</span>
+        </div>
+        <div class="svc-divider"></div>
+        <div class="svc-footer">
+          <span class="svc-link-text">Java SDK docs →</span>
+          <span style="font-size:0.72rem;color:var(--ink4)">Free tier available</span>
+        </div>
+      </a>
+
+      <!-- BigQuery -->
+      <a class="svc-card svc-red reveal d1" href="#" style="text-decoration:none">
+        <div class="svc-icon-row">
+          <div class="svc-icon-bg" style="background:#FCE8E6;color:#B31412">📊</div>
+          <span class="svc-arrow">↗</span>
+        </div>
+        <div class="svc-name">BigQuery Analytics</div>
+        <div class="svc-desc">Serverless petabyte-scale analytics from Java. Run ANSI SQL queries over massive datasets with the BigQuery Java client library. Results in seconds.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">JDBC Driver</span>
+          <span class="svc-tag">Streaming Insert</span>
+          <span class="svc-tag">Storage Write API</span>
+        </div>
+        <div class="svc-divider"></div>
+        <div class="svc-footer">
+          <span class="svc-link-text">Java SDK docs →</span>
+          <span style="font-size:0.72rem;color:var(--ink4)">1TB/mo free</span>
+        </div>
+      </a>
+
+      <!-- Cloud Storage -->
+      <a class="svc-card svc-yellow reveal d2" href="#" style="text-decoration:none">
+        <div class="svc-icon-row">
+          <div class="svc-icon-bg" style="background:#FEF3CD;color:#865C00">📦</div>
+          <span class="svc-arrow">↗</span>
+        </div>
+        <div class="svc-name">Cloud Storage (GCS)</div>
+        <div class="svc-desc">Object storage for any workload. Upload, download, and manage blobs from Java with the GCS client library. Supports resumable uploads and signed URLs.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Blob Storage</span>
+          <span class="svc-tag">Signed URLs</span>
+          <span class="svc-tag">Lifecycle Mgmt</span>
+        </div>
+        <div class="svc-divider"></div>
+        <div class="svc-footer">
+          <span class="svc-link-text">Java SDK docs →</span>
+          <span style="font-size:0.72rem;color:var(--ink4)">5GB free tier</span>
+        </div>
+      </a>
+
+      <!-- Pub/Sub -->
+      <a class="svc-card svc-green reveal" href="#" style="text-decoration:none">
+        <div class="svc-icon-row">
+          <div class="svc-icon-bg" style="background:#E6F4EA;color:#0D652D">📬</div>
+          <span class="svc-arrow">↗</span>
+        </div>
+        <div class="svc-name">Cloud Pub/Sub</div>
+        <div class="svc-desc">Global, durable messaging and event streaming for Java microservices. Decouple producers and consumers with at-least-once delivery guarantees at any scale.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Async Messaging</span>
+          <span class="svc-tag">Event Streaming</span>
+          <span class="svc-tag">Push/Pull</span>
+        </div>
+        <div class="svc-divider"></div>
+        <div class="svc-footer">
+          <span class="svc-link-text">Java SDK docs →</span>
+          <span style="font-size:0.72rem;color:var(--ink4)">10GB/mo free</span>
+        </div>
+      </a>
+
+      <!-- Vertex AI -->
+      <a class="svc-card svc-blue2 reveal d1" href="#" style="text-decoration:none">
+        <div class="svc-icon-row">
+          <div class="svc-icon-bg" style="background:#E8F0FE;color:#1967D2">🧠</div>
+          <span class="svc-arrow">↗</span>
+        </div>
+        <div class="svc-name">Vertex AI + Gemini</div>
+        <div class="svc-desc">Embed AI into Java apps with Vertex AI. Call Gemini models, AutoML, and custom models via the Java Prediction Service client. Build GenAI features fast.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Gemini API</span>
+          <span class="svc-tag">AutoML</span>
+          <span class="svc-tag">MLOps</span>
+          <span class="svc-tag">Embeddings</span>
+        </div>
+        <div class="svc-divider"></div>
+        <div class="svc-footer">
+          <span class="svc-link-text">Java SDK docs →</span>
+          <span style="font-size:0.72rem;color:var(--ink4)">$300 free credit</span>
+        </div>
+      </a>
+
+      <!-- Cloud Spanner -->
+      <a class="svc-card svc-green2 reveal d2" href="#" style="text-decoration:none">
+        <div class="svc-icon-row">
+          <div class="svc-icon-bg" style="background:#E6F4EA;color:#0D652D">🗄️</div>
+          <span class="svc-arrow">↗</span>
+        </div>
+        <div class="svc-name">Cloud Spanner & Firestore</div>
+        <div class="svc-desc">Globally distributed, strongly consistent SQL (Spanner) and serverless NoSQL (Firestore) with native Java JDBC and reactive client libraries for any data model.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">JDBC Support</span>
+          <span class="svc-tag">Global Scale</span>
+          <span class="svc-tag">ACID Txns</span>
+          <span class="svc-tag">NoSQL</span>
+        </div>
+        <div class="svc-divider"></div>
+        <div class="svc-footer">
+          <span class="svc-link-text">Java SDK docs →</span>
+          <span style="font-size:0.72rem;color:var(--ink4)">Free instance available</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<!-- ARCHITECTURE -->
+<div class="arch-section" id="architecture">
+  <div class="section">
+    <div class="arch-grid">
+      <div class="reveal">
+        <div class="arch-diagram">
+          <div class="arch-diagram-title">Java Microservices on GCP</div>
+          <div class="arch-layers">
+
+            <div class="arch-layer al-blue">
+              <div class="al-icon">🌐</div>
+              <div class="al-info">
+                <div class="al-title">Cloud Load Balancing + CDN</div>
+                <div class="al-sub">Global HTTP(S) ingress, Cloud Armor DDoS</div>
+              </div>
+              <span class="al-badge">Layer 7</span>
+            </div>
+
+            <div style="text-align:center;padding:4px 0;font-size:0.7rem;color:var(--ink4)">↓ routes to</div>
+
+            <div class="arch-layer al-green">
+              <div class="al-icon">🏃</div>
+              <div class="al-info">
+                <div class="al-title">Cloud Run (Java Spring Boot)</div>
+                <div class="al-sub">Stateless containers · autoscale 0→∞</div>
+              </div>
+              <span class="al-badge">Serverless</span>
+            </div>
+
+            <div style="text-align:center;padding:4px 0;font-size:0.7rem;color:var(--ink4)">↓ reads/writes</div>
+
+            <div class="arch-layer al-yellow">
+              <div class="al-icon">🗄️</div>
+              <div class="al-info">
+                <div class="al-title">Cloud Spanner + Memorystore</div>
+                <div class="al-sub">Globally distributed DB + Redis cache</div>
+              </div>
+              <span class="al-badge">Data Layer</span>
+            </div>
+
+            <div style="text-align:center;padding:4px 0;font-size:0.7rem;color:var(--ink4)">↓ events to</div>
+
+            <div class="arch-layer al-red">
+              <div class="al-icon">📬</div>
+              <div class="al-info">
+                <div class="al-title">Pub/Sub + BigQuery + Vertex AI</div>
+                <div class="al-sub">Async events · analytics · ML inference</div>
+              </div>
+              <span class="al-badge">Data + AI</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d2">
+        <div class="s-eyebrow" style="color:var(--gred)">// Architecture Benefits</div>
+        <h2 class="s-h2">Why Java <em>Thrives</em><br>on Google Cloud</h2>
+        <p class="s-p" style="margin-bottom:32px">Google Cloud is the most Java-friendly cloud — with first-class JVM runtimes, native image support, and deeply integrated Spring Boot starters.</p>
+        <div class="arch-points">
+          <div class="arch-point">
+            <div class="ap-num ap-num-blue">01</div>
+            <div>
+              <div class="ap-title">GraalVM Native Image on Cloud Run</div>
+              <div class="ap-desc">Compile Java to native binaries with GraalVM. Startup times under 100ms, 80% less memory — perfect for Cloud Run's scale-to-zero model.</div>
+            </div>
+          </div>
+          <div class="arch-point">
+            <div class="ap-num ap-num-red">02</div>
+            <div>
+              <div class="ap-title">Spring Cloud GCP Starters</div>
+              <div class="ap-desc">Auto-configured Spring Boot starters for every GCP service. Add a dependency, set a property, get a fully wired GCS/Spanner/Pub/Sub bean.</div>
+            </div>
+          </div>
+          <div class="arch-point">
+            <div class="ap-num ap-num-green">03</div>
+            <div>
+              <div class="ap-title">Cloud Build Native Java CI/CD</div>
+              <div class="ap-desc">Maven and Gradle first-class support in Cloud Build. Jib plugin pushes container images without a Dockerfile — straight from mvn install.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JAVA FEATURES DARK SECTION -->
+<div class="features-bg" id="features">
+  <div class="section">
+    <div class="s-header reveal" style="margin-bottom:48px">
+      <div>
+        <div class="s-eyebrow">// Java Client Libraries</div>
+        <h2 class="s-h2" style="color:#fff">Idiomatic Java SDKs for<br><em>Every GCP Service</em></h2>
+        <p class="s-p">Type-safe, auto-authenticated, and battle-tested in production at Google scale.</p>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Async & Reactive APIs</div>
+        <div class="feat-desc">All GCP Java clients expose CompletableFuture and Project Reactor publishers. Build non-blocking pipelines with Webflux + Cloud Pub/Sub natively.</div>
+      </div>
+      <div class="feat-card reveal d1">
+        <div class="feat-icon">🔑</div>
+        <div class="feat-title">Application Default Credentials</div>
+        <div class="feat-desc">Zero-config auth — local dev uses gcloud CLI creds, Cloud Run uses the service account automatically. No secrets in code, ever.</div>
+      </div>
+      <div class="feat-card reveal d2">
+        <div class="feat-icon">🧩</div>
+        <div class="feat-title">Spring Boot Auto-Configuration</div>
+        <div class="feat-desc">spring-cloud-gcp-starter-* modules give you fully wired GCP beans via application.properties. No boilerplate. Just autowire and go.</div>
+      </div>
+      <div class="feat-card reveal d3">
+        <div class="feat-icon">📦</div>
+        <div class="feat-title">Maven Central Distribution</div>
+        <div class="feat-desc">Every GCP Java library is on Maven Central with a BOM for dependency alignment. One &lt;dependencyManagement&gt; import, consistent versions across 40+ libs.</div>
+      </div>
+
+      <!-- Code showcase -->
+      <div class="code-showcase reveal">
+        <div class="code-showcase-bar">
+          <div class="code-lang-tabs">
+            <button class="lang-tab active" onclick="switchTab(this,'tab1')">BigQuery Query</button>
+            <button class="lang-tab" onclick="switchTab(this,'tab2')">Pub/Sub Publish</button>
+            <button class="lang-tab" onclick="switchTab(this,'tab3')">GCS Upload</button>
+            <button class="lang-tab" onclick="switchTab(this,'tab4')">Vertex AI</button>
+          </div>
+          <span style="font-size:0.72rem;color:rgba(255,255,255,0.25)">Java 21 · GCP SDK 2.x</span>
+        </div>
+        <div id="tab1" class="code-block" style="display:block">
+<span class="c-comment">// BigQuery — run a query from Java</span>
+<span class="c-type">BigQuery</span> bq = <span class="c-type">BigQueryOptions</span>.<span class="c-method">getDefaultInstance</span>().<span class="c-method">getService</span>();
+
+<span class="c-type">QueryJobConfiguration</span> config = <span class="c-type">QueryJobConfiguration</span>
+    .<span class="c-method">newBuilder</span>(<span class="c-string">"SELECT name, SUM(sales) FROM `myproject.sales.data` GROUP BY 1"</span>)
+    .<span class="c-method">setUseLegacySql</span>(<span class="c-num">false</span>)
+    .<span class="c-method">build</span>();
+
+<span class="c-keyword">for</span> (<span class="c-type">FieldValueList</span> row : bq.<span class="c-method">query</span>(config).<span class="c-method">iterateAll</span>()) {
+    <span class="c-type">System</span>.out.<span class="c-method">printf</span>(<span class="c-string">"%-20s %s%n"</span>, row.<span class="c-method">get</span>(<span class="c-string">"name"</span>), row.<span class="c-method">get</span>(<span class="c-string">"sales"</span>));
+}
+        </div>
+        <div id="tab2" class="code-block" style="display:none">
+<span class="c-comment">// Pub/Sub — publish a message</span>
+<span class="c-type">TopicName</span> topicName = <span class="c-type">TopicName</span>.<span class="c-method">of</span>(<span class="c-string">"my-project"</span>, <span class="c-string">"my-topic"</span>);
+<span class="c-type">Publisher</span> publisher = <span class="c-type">Publisher</span>.<span class="c-method">newBuilder</span>(topicName).<span class="c-method">build</span>();
+
+<span class="c-type">ByteString</span> data = <span class="c-type">ByteString</span>.<span class="c-method">copyFromUtf8</span>(<span class="c-string">"{ \"orderId\": 42, \"status\": \"SHIPPED\" }"</span>);
+<span class="c-type">PubsubMessage</span> msg = <span class="c-type">PubsubMessage</span>.<span class="c-method">newBuilder</span>().<span class="c-method">setData</span>(data).<span class="c-method">build</span>();
+
+<span class="c-type">ApiFuture</span>&lt;<span class="c-type">String</span>&gt; future = publisher.<span class="c-method">publish</span>(msg);
+<span class="c-type">String</span> msgId = future.<span class="c-method">get</span>();  <span class="c-comment">// or use ApiFutures.addCallback</span>
+        </div>
+        <div id="tab3" class="code-block" style="display:none">
+<span class="c-comment">// Cloud Storage — upload a file</span>
+<span class="c-type">Storage</span> storage = <span class="c-type">StorageOptions</span>.<span class="c-method">getDefaultInstance</span>().<span class="c-method">getService</span>();
+
+<span class="c-type">BlobId</span> blobId = <span class="c-type">BlobId</span>.<span class="c-method">of</span>(<span class="c-string">"my-bucket"</span>, <span class="c-string">"uploads/invoice.pdf"</span>);
+<span class="c-type">BlobInfo</span> blobInfo = <span class="c-type">BlobInfo</span>.<span class="c-method">newBuilder</span>(blobId)
+    .<span class="c-method">setContentType</span>(<span class="c-string">"application/pdf"</span>)
+    .<span class="c-method">build</span>();
+
+<span class="c-keyword">byte</span>[] content = <span class="c-type">Files</span>.<span class="c-method">readAllBytes</span>(<span class="c-type">Path</span>.<span class="c-method">of</span>(<span class="c-string">"invoice.pdf"</span>));
+<span class="c-type">Blob</span> blob = storage.<span class="c-method">create</span>(blobInfo, content);
+<span class="c-type">System</span>.out.<span class="c-method">println</span>(<span class="c-string">"Uploaded: "</span> + blob.<span class="c-method">getMediaLink</span>());
+        </div>
+        <div id="tab4" class="code-block" style="display:none">
+<span class="c-comment">// Vertex AI Gemini — call from Java</span>
+<span class="c-keyword">try</span> (<span class="c-type">VertexAI</span> vertexAI = <span class="c-keyword">new</span> <span class="c-type">VertexAI</span>(<span class="c-string">"my-project"</span>, <span class="c-string">"us-central1"</span>)) {
+    <span class="c-type">GenerativeModel</span> model = <span class="c-keyword">new</span> <span class="c-type">GenerativeModel</span>(<span class="c-string">"gemini-1.5-pro"</span>, vertexAI);
+
+    <span class="c-type">GenerateContentResponse</span> response = model.<span class="c-method">generateContent</span>(
+        <span class="c-string">"Summarise this Java stack trace and suggest a fix:\n"</span> + stackTrace
+    );
+    <span class="c-type">String</span> answer = <span class="c-type">ResponseHandler</span>.<span class="c-method">getText</span>(response);
+}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USE CASES -->
+<div id="usecases">
+  <div class="section">
+    <div class="s-header reveal">
+      <div>
+        <div class="s-eyebrow" style="color:var(--ggreen)">// Real-World Deployments</div>
+        <h2 class="s-h2">Java + GCP in <em>Production</em></h2>
+        <p class="s-p">What teams build when they combine enterprise Java with Google Cloud's managed services.</p>
+      </div>
+      <a href="#" class="s-link" style="color:var(--ggreen)">All case studies →</a>
+    </div>
+
+    <div class="cases-grid">
+      <div class="case-card cc-blue reveal">
+        <div class="cc-bar"></div>
+        <div class="cc-visual">🛒</div>
+        <div class="cc-body">
+          <span class="cc-cat">E-Commerce</span>
+          <div class="cc-title">Real-Time Inventory Engine with Spanner + Spring Boot</div>
+          <div class="cc-text">Multi-region Spanner backed by Spring Data for a fashion retailer processing 2M SKU updates per hour across 40 warehouses, with zero cross-region lag.</div>
+        </div>
+        <div class="cc-footer">
+          <span class="cc-metric">↓ 68% latency</span>
+          <span style="font-size:0.75rem;color:var(--ink4)">Spanner + Cloud Run</span>
+        </div>
+      </div>
+
+      <div class="case-card cc-red reveal d1">
+        <div class="cc-bar"></div>
+        <div class="cc-visual">🏦</div>
+        <div class="cc-body">
+          <span class="cc-cat">FinTech</span>
+          <div class="cc-title">Fraud Detection Pipeline — BigQuery ML + Java Microservices</div>
+          <div class="cc-text">Java event consumers on GKE stream transactions to BigQuery, where ML models score risk in real time. 99.97% fraud catch rate at 50,000 TPS.</div>
+        </div>
+        <div class="cc-footer">
+          <span class="cc-metric">50K TPS processed</span>
+          <span style="font-size:0.75rem;color:var(--ink4)">GKE + BigQuery ML</span>
+        </div>
+      </div>
+
+      <div class="case-card cc-green reveal d2">
+        <div class="cc-bar"></div>
+        <div class="cc-visual">🏥</div>
+        <div class="cc-body">
+          <span class="cc-cat">Healthcare</span>
+          <div class="cc-title">FHIR Patient Records API on Cloud Run + Firestore</div>
+          <div class="cc-text">HIPAA-compliant Java REST API serving patient records from Firestore, with Pub/Sub event sourcing and Cloud Healthcare API integration for HL7 & FHIR R4.</div>
+        </div>
+        <div class="cc-footer">
+          <span class="cc-metric">HIPAA compliant</span>
+          <span style="font-size:0.75rem;color:var(--ink4)">Cloud Run + Firestore</span>
+        </div>
+      </div>
+
+      <div class="case-card cc-yellow reveal d3">
+        <div class="cc-bar"></div>
+        <div class="cc-visual">📡</div>
+        <div class="cc-body">
+          <span class="cc-cat">IoT & Telemetry</span>
+          <div class="cc-title">Industrial Sensor Platform — IoT Core + Pub/Sub + BigQuery</div>
+          <div class="cc-text">Java Stream Analytics processors consume IoT device telemetry from Pub/Sub, persist to BigQuery, and trigger Cloud Functions for anomaly alerting in under 200ms.</div>
+        </div>
+        <div class="cc-footer">
+          <span class="cc-metric">1B+ msgs/day</span>
+          <span style="font-size:0.75rem;color:var(--ink4)">Pub/Sub + BigQuery</span>
+        </div>
+      </div>
+
+      <div class="case-card cc-blue reveal d4" style="grid-column:span 2">
+        <div class="cc-bar"></div>
+        <div class="cc-visual" style="height:100px;font-size:2rem">🧠 AI-Powered Java Backend</div>
+        <div class="cc-body">
+          <span class="cc-cat">Generative AI</span>
+          <div class="cc-title">LLM-Augmented Java APIs with Vertex AI Gemini + LangChain4j</div>
+          <div class="cc-text">Spring Boot services augmented with LangChain4j + Vertex AI for document Q&A, semantic search over Spanner embeddings, and AI-powered customer support. 3ms avg inference latency via Vertex AI endpoints.</div>
+        </div>
+        <div class="cc-footer">
+          <span class="cc-metric">↓ 85% support tickets</span>
+          <span style="font-size:0.75rem;color:var(--ink4)">Vertex AI + Cloud Run + LangChain4j</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <div class="cta-banner reveal">
+    <div class="cta-gfx"></div>
+    <div class="cta-left">
+      <h2 class="cta-h2">Ready to Deploy Java on<br><em>Google Cloud</em>?</h2>
+      <p class="cta-sub">Get $300 in free credits and access to 90+ always-free GCP products. Start building in minutes with the Java quickstart guide.</p>
+    </div>
+    <div class="cta-right">
+      <a href="#" class="btn-cta-white">Start Free — $300 Credits →</a>
+      <a href="#" class="btn-cta-ghost-w">View Java Quickstart</a>
+      <div class="cta-note">✓ No credit card needed to start</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div style="display:flex;align-items:center;gap:11px">
+          <!-- Animated GCP Logo – footer (lighter palette) -->
+          <div class="gcp-logo-wrap">
+            <svg class="gcp-logo-svg gcp-logo-footer" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+              <circle class="gcp-pulse-ring" cx="20" cy="20" r="16" fill="none" stroke="#8ab4f8" stroke-width="1.5"/>
+              <circle class="gcp-outer-ring" cx="20" cy="20" r="18" stroke="#8ab4f8"/>
+              <path class="gcp-petal gcp-petal-1" d="M20 4 C13.5 4 8.2 8.1 6.5 13.8 L20 13.8 Z"/>
+              <path class="gcp-petal gcp-petal-2" d="M20 4 C26.5 4 31.8 8.1 33.5 13.8 L20 13.8 Z"/>
+              <path class="gcp-petal gcp-petal-3" d="M33.5 13.8 C35.2 19.5 33.2 25.6 28.6 29.2 L20 20 Z"/>
+              <path class="gcp-petal gcp-petal-4" d="M28.6 29.2 C24.4 32.8 18 33.8 12.5 31.5 C8.2 29.7 5.5 26 4.5 21.8 L20 20 Z"/>
+              <circle cx="20" cy="20" r="8.5" fill="#0d1117"/>
+              <g class="gcp-center-mark">
+                <circle cx="20" cy="20" r="7" fill="#0d1117"/>
+                <text x="20" y="24.5" text-anchor="middle"
+                  font-family="'Plus Jakarta Sans',Arial,sans-serif"
+                  font-weight="800" font-size="11" fill="#8ab4f8" letter-spacing="-0.5">G</text>
+              </g>
+            </svg>
+          </div>
+          <span style="font-weight:800;font-size:1.18rem;letter-spacing:-0.03em;color:#fff;font-family:var(--sans)">CloudJava</span>
+        </div>
+        <p>Enterprise Java solutions on Google Cloud Platform. Spring Boot, Quarkus, Micronaut — we cover the full Java ecosystem on GCP.</p>
+        <div class="footer-gcp-badge">
+          <div class="gcp-4color">
+            <div class="gcp-dot" style="background:#4285F4"></div>
+            <div class="gcp-dot" style="background:#EA4335"></div>
+            <div class="gcp-dot" style="background:#FBBC05"></div>
+            <div class="gcp-dot" style="background:#34A853"></div>
+          </div>
+          Google Cloud Partner
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">GCP Services</div>
+        <ul class="footer-links">
+          <li><a href="#">Cloud Run</a></li>
+          <li><a href="#">GKE</a></li>
+          <li><a href="#">BigQuery</a></li>
+          <li><a href="#">Cloud Spanner</a></li>
+          <li><a href="#">Vertex AI</a></li>
+          <li><a href="#">Pub/Sub</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Java Ecosystem</div>
+        <ul class="footer-links">
+          <li><a href="#">Spring Boot</a></li>
+          <li><a href="#">Quarkus</a></li>
+          <li><a href="#">Micronaut</a></li>
+          <li><a href="#">LangChain4j</a></li>
+          <li><a href="#">GraalVM</a></li>
+          <li><a href="#">Java SDK 2.x</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Resources</div>
+        <ul class="footer-links">
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Quickstart Guide</a></li>
+          <li><a href="#">Architecture Patterns</a></li>
+          <li><a href="#">GitHub Samples</a></li>
+          <li><a href="#">Pricing Calculator</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 CloudJava. Built on Google Cloud Platform.</span>
+      <div class="footer-gcolors">
+        <div class="fc" style="background:#4285F4"></div>
+        <div class="fc" style="background:#EA4335"></div>
+        <div class="fc" style="background:#FBBC05"></div>
+        <div class="fc" style="background:#34A853"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+// ── NAV SCROLL ──────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── SCROLL REVEAL ───────────────────────────
+const revealEls = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+revealEls.forEach(el => revealObs.observe(el));
+
+// ── CODE TAB SWITCHER ────────────────────────
+function switchTab(btn, tabId) {
+  btn.closest('.code-showcase').querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['tab1','tab2','tab3','tab4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === tabId ? 'block' : 'none';
+  });
+}
+
+// ── COUNTER ANIMATION ────────────────────────
+function animateCounter(el, target, decimals, suffix) {
+  const dur = 1800, t0 = performance.now();
+  const run = now => {
+    const p = Math.min((now - t0) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 4);
+    const val = (ease * target).toFixed(decimals);
+    el.textContent = val + (suffix || '');
+    if (p < 1) requestAnimationFrame(run);
+  };
+  requestAnimationFrame(run);
+}
+
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const val = parseFloat(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const decimals = (el.dataset.count.includes('.')) ? 2 : 0;
+    animateCounter(el, val, decimals, suffix);
+    counterObs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
+
+// ── ARCH ROW TOGGLE ──────────────────────────
+document.querySelectorAll('.arch-row').forEach(row => {
+  row.addEventListener('click', function() {
+    document.querySelectorAll('.arch-row').forEach(r => r.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ── CONSOLE TAB VISUAL SWITCH ────────────────
+document.querySelectorAll('.console-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.console-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ── STAT BLOCK HOVER COUNTER ─────────────────
+document.querySelectorAll('.stat-block').forEach(block => {
+  block.style.cursor = 'default';
+});
+
+// ── SMOOTH SECTION HIGHLIGHTING ─────────────
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = ['services','architecture','features','usecases'];
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = id;
+  });
+  navLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+// ── CARD TILT EFFECT ─────────────────────────
+document.querySelectorAll('.svc-card, .feat-card').forEach(card => {
+  card.addEventListener('mousemove', function(e) {
+    const r = this.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * 6;
+    const y = ((e.clientY - r.top) / r.height - 0.5) * -6;
+    this.style.transform = `translateY(-4px) rotateX(${y}deg) rotateY(${x}deg)`;
+    this.style.perspective = '800px';
+  });
+  card.addEventListener('mouseleave', function() {
+    this.style.transform = '';
+  });
+});
+</script>
+</body>
+</html>
